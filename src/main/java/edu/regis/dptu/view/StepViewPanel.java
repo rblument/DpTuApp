@@ -72,6 +72,9 @@ public class StepViewPanel extends GPanel implements ProblemListener {
     /** Track status label line to avoid unnecessary debug chatter (optional). */
     private int lastDisplayedLine = Integer.MIN_VALUE;
 
+    /** False in Do One for LCS, so students step one line at a time. */
+    private boolean runStepsAllowed = true;
+
     /** Initialize this view including creating and laying out its child components. */
     public StepViewPanel() {
         initializeComponents();
@@ -96,6 +99,16 @@ public class StepViewPanel extends GPanel implements ProblemListener {
      */
     public Problem getModel() {
         return model;
+    }
+
+    /**
+     * Turns the Run Steps button and steps spinner on or off.
+     *
+     * @param allowed false to keep Run Steps disabled
+     */
+    public void setRunStepsAllowed(boolean allowed) {
+        runStepsAllowed = allowed;
+        updateView();
     }
 
     /**
@@ -351,7 +364,7 @@ public class StepViewPanel extends GPanel implements ProblemListener {
 
         boolean canStepBack = modelExists && model.canStepBack();
         boolean canStepForward = modelExists && !model.hasFinished();
-        boolean canRun = modelExists && !model.hasFinished();
+        boolean canRun = modelExists && !model.hasFinished() && runStepsAllowed;
         boolean canReset = modelExists;
         boolean canBacktrack = modelExists && model.backtrackReady();
 
