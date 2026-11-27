@@ -308,7 +308,7 @@ public class MatrixChainProblem extends Problem {
         codeStatements.add("<html><pre>for i = 0 to n-1</pre></html>"); // Line 0
         codeStatements.add("<html><pre>    l[i][i] = 0</pre></html>"); // Line 1
         codeStatements.add("<html><pre>for c = 1 to n-1</pre></html>"); // Line 2
-        codeStatements.add("<html><pre>    for i = 0 to n - c</pre></html>"); // Line 3
+        codeStatements.add("<html><pre>    for i = 0 to n-c-1</pre></html>"); // Line 3
         codeStatements.add("<html><pre>        j = i + c</pre></html>"); // Line 4
         codeStatements.add("<html><pre>        l[i][j] = ∞</pre></html>"); // Line 5
         codeStatements.add("<html><pre>        for k = i to j-1</pre></html>"); // Line 6
