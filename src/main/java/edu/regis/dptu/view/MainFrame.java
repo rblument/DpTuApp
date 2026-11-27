@@ -18,6 +18,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 
 import javax.swing.JFrame;
+import javax.swing.JScrollPane;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,8 +122,14 @@ public class MainFrame extends JFrame implements WindowListener {
         view = new TutoringSessionView();
     }
 
-    /** Layout the child components used in this frame. */
+    /**
+     * Layout the child components used in this frame. The view sits in a scroll pane so nothing is
+     * cut off when the window is made smaller.
+     */
     private void layoutComponents() {
-        setContentPane(view);
+        JScrollPane scrollPane = new JScrollPane(view);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
+        setContentPane(scrollPane);
     }
 }
