@@ -29,6 +29,7 @@ import edu.regis.dptu.model.LCSProblem;
 import edu.regis.dptu.model.MatrixChainProblem;
 import edu.regis.dptu.model.Problem;
 import edu.regis.dptu.model.ProblemKind;
+import edu.regis.dptu.model.TransitiveClosureProblem;
 import edu.regis.dptu.svc.ProblemSvc;
 
 public class ProblemDAO extends MySqlDAO implements ProblemSvc {
@@ -340,6 +341,84 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
         } finally {
             close(itemsStmt); // Don't close the connection, retrieve(courseId) will
             close(capacityStmt);
+        }
+    }
+
+    /**
+     * Load and return a TransitiveClosureProblem from Transitive Closure tables using the given
+     * subTypeId.
+     *
+     * @param id the id of the returned Transitive Closure problem
+     * @param subTypeId the id of the problem in the TransitiveClosureProblem table
+     * @param conn an open connection to the DB, which isn't closed.
+     * @return a TransitiveClosureProblem with the given id and subTypeId
+     * @throws NonRecoverableException possible see getCause()
+     */
+    private TransitiveClosureProblem retrieveTransitiveClosureProblem(
+            int id, int subTypeId, Connection conn) throws NonRecoverableException {
+        final String sizeSql = "SELECT VertexCount FROM TransitiveClosureProblem WHERE Id = ?";
+        final String edgesSql =
+                "SELECT FromVertex, ToVertex FROM TransitiveClosureEdge WHERE ProblemId = ?";
+
+        PreparedStatement sizeStmt = null;
+        PreparedStatement edgesStmt = null;
+
+        log.debug("Retrieving TransitiveClosureProblem id={}, subTypeId={}", id, subTypeId);
+
+        try {
+            sizeStmt = conn.prepareStatement(sizeSql);
+            sizeStmt.setInt(1, subTypeId);
+
+            ResultSet sizeRs = sizeStmt.executeQuery();
+            if (!sizeRs.next()) {
+                log.warn("TransitiveClosureProblem not found id={}, subTypeId={}", id, subTypeId);
+                throw new NonRecoverableException(
+                        "Inconsistent DB TransitiveClosureProblem: id="
+                                + id
+                                + ", subTypeId="
+                                + subTypeId);
+            }
+            int n = sizeRs.getInt(1);
+
+            edgesStmt = conn.prepareStatement(edgesSql);
+            edgesStmt.setInt(1, subTypeId);
+
+            int[][] adjacency = new int[n][n];
+            ResultSet edgesRs = edgesStmt.executeQuery();
+            while (edgesRs.next()) {
+                int from = edgesRs.getInt(1);
+                int to = edgesRs.getInt(2);
+                if (from < 0 || from >= n || to < 0 || to >= n) {
+                    throw new NonRecoverableException(
+                            "Inconsistent DB TransitiveClosureEdge: ("
+                                    + from
+                                    + ","
+                                    + to
+                                    + ") out of range for n="
+                                    + n);
+                }
+                adjacency[from][to] = 1;
+            }
+
+            TransitiveClosureProblem prob = new TransitiveClosureProblem(id, adjacency, null);
+            prob.setSubTypeId(subTypeId);
+
+            log.debug(
+                    "TransitiveClosureProblem retrieved successfully id={}, subTypeId={}, n={}",
+                    id,
+                    subTypeId,
+                    n);
+            return prob;
+        } catch (SQLException e) {
+            log.error(
+                    "SQLException retrieving TransitiveClosureProblem id={}, subTypeId={}",
+                    id,
+                    subTypeId,
+                    e);
+            throw new NonRecoverableException("ProblemDAO-ERR-2 " + e.toString(), e);
+        } finally {
+            close(edgesStmt); // Don't close the connection, the caller will
+            close(sizeStmt);
         }
     }
 
