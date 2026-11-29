@@ -83,4 +83,15 @@ public interface CourseSvc {
      */
     Task retrieveTask(int courseId, int taskId, Connection conn)
             throws ObjNotFoundException, NonRecoverableException;
+
+    /**
+     * Retrieve the identified task
+     *
+     * @param taskId the db id of the task
+     * @return the Task identified by the task id
+     * @throws ObjNotFoundException No task with the given id exists in the DB.
+     * @throws NonRecoverableException also see getCause().getErrorCode().
+     */
+    Task retrieveTask(int taskId) throws ObjNotFoundException, NonRecoverableException;
 }
+

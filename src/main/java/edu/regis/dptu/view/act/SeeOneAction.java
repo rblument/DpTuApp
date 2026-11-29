@@ -31,6 +31,7 @@ import edu.regis.dptu.model.TutoringSession;
 import edu.regis.dptu.util.ResourceMgr;
 import edu.regis.dptu.view.DashboardPanel;
 import edu.regis.dptu.view.SplashFrame;
+import edu.regis.dptu.svc.ServiceFactory;
 
 public class SeeOneAction extends DpTuGuiAction {
     private static final Logger log = LoggerFactory.getLogger(SeeOneAction.class);
@@ -112,7 +113,7 @@ public class SeeOneAction extends DpTuGuiAction {
             if (taskId < 0) {
                 log.warn("SEE_ONE session created with invalid problem.taskId={}", taskId);
             } else {
-                Task task = new Task(taskId);
+                Task task = ServiceFactory.findCourseSvc().retrieveTask(taskId);
                 task.setProblem(problem);
                 PendingTask pendingTask = new PendingTask(task);
                 ts.addTask(pendingTask);
