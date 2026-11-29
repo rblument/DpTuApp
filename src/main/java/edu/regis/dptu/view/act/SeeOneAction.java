@@ -28,10 +28,10 @@ import edu.regis.dptu.model.Problem;
 import edu.regis.dptu.model.ProblemKind;
 import edu.regis.dptu.model.Task;
 import edu.regis.dptu.model.TutoringSession;
+import edu.regis.dptu.svc.ServiceFactory;
 import edu.regis.dptu.util.ResourceMgr;
 import edu.regis.dptu.view.DashboardPanel;
 import edu.regis.dptu.view.SplashFrame;
-import edu.regis.dptu.svc.ServiceFactory;
 
 public class SeeOneAction extends DpTuGuiAction {
     private static final Logger log = LoggerFactory.getLogger(SeeOneAction.class);

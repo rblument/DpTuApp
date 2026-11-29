@@ -94,4 +94,3 @@ public interface CourseSvc {
      */
     Task retrieveTask(int taskId) throws ObjNotFoundException, NonRecoverableException;
 }
-
