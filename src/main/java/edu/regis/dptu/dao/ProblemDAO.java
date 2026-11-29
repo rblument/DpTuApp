@@ -142,6 +142,9 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
                 // return null;
                 return retrieveKnapsackProblem(id, subTypeId, conn);
 
+            case TRANSITIVE_CLOSURE:
+                return retrieveTransitiveClosureProblem(id, subTypeId, conn);
+
             default:
                 log.warn("Unknown problem type={} for id={}", type, id);
                 return null;
@@ -356,21 +359,21 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
      */
     private TransitiveClosureProblem retrieveTransitiveClosureProblem(
             int id, int subTypeId, Connection conn) throws NonRecoverableException {
-        final String sizeSql = "SELECT VertexCount FROM TransitiveClosureProblem WHERE Id = ?";
+        final String countSql = "SELECT VertexCount FROM TransitiveClosureProblem WHERE Id = ?";
         final String edgesSql =
-                "SELECT FromVertex, ToVertex FROM TransitiveClosureEdge WHERE ProblemId = ?";
+                "SELECT FromVertex, ToVertex FROM TransitiveClosureEdge WHERE ProblemId = ? ORDER BY EdgeId";
 
-        PreparedStatement sizeStmt = null;
+        PreparedStatement countStmt = null;
         PreparedStatement edgesStmt = null;
 
         log.debug("Retrieving TransitiveClosureProblem id={}, subTypeId={}", id, subTypeId);
 
         try {
-            sizeStmt = conn.prepareStatement(sizeSql);
-            sizeStmt.setInt(1, subTypeId);
+            countStmt = conn.prepareStatement(countSql);
+            countStmt.setInt(1, subTypeId);
 
-            ResultSet sizeRs = sizeStmt.executeQuery();
-            if (!sizeRs.next()) {
+            ResultSet countRs = countStmt.executeQuery();
+            if (!countRs.next()) {
                 log.warn("TransitiveClosureProblem not found id={}, subTypeId={}", id, subTypeId);
                 throw new NonRecoverableException(
                         "Inconsistent DB TransitiveClosureProblem: id="
@@ -378,24 +381,24 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
                                 + ", subTypeId="
                                 + subTypeId);
             }
-            int n = sizeRs.getInt(1);
+            int n = countRs.getInt(1);
+            int[][] adjacency = new int[n][n];
 
             edgesStmt = conn.prepareStatement(edgesSql);
             edgesStmt.setInt(1, subTypeId);
 
-            int[][] adjacency = new int[n][n];
             ResultSet edgesRs = edgesStmt.executeQuery();
             while (edgesRs.next()) {
                 int from = edgesRs.getInt(1);
                 int to = edgesRs.getInt(2);
                 if (from < 0 || from >= n || to < 0 || to >= n) {
                     throw new NonRecoverableException(
-                            "Inconsistent DB TransitiveClosureEdge: ("
+                            "Inconsistent DB TransitiveClosureEdge: id="
+                                    + id
+                                    + ", edge="
                                     + from
-                                    + ","
-                                    + to
-                                    + ") out of range for n="
-                                    + n);
+                                    + "->"
+                                    + to);
                 }
                 adjacency[from][to] = 1;
             }
@@ -404,10 +407,9 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
             prob.setSubTypeId(subTypeId);
 
             log.debug(
-                    "TransitiveClosureProblem retrieved successfully id={}, subTypeId={}, n={}",
+                    "TransitiveClosureProblem retrieved successfully id={}, subTypeId={}",
                     id,
-                    subTypeId,
-                    n);
+                    subTypeId);
             return prob;
         } catch (SQLException e) {
             log.error(
@@ -417,8 +419,8 @@ public class ProblemDAO extends MySqlDAO implements ProblemSvc {
                     e);
             throw new NonRecoverableException("ProblemDAO-ERR-2 " + e.toString(), e);
         } finally {
-            close(edgesStmt); // Don't close the connection, the caller will
-            close(sizeStmt);
+            close(edgesStmt); // Don't close the connection, retrieve(courseId) will
+            close(countStmt);
         }
     }
 
