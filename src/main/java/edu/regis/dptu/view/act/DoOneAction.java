@@ -28,6 +28,7 @@ import edu.regis.dptu.model.Problem;
 import edu.regis.dptu.model.ProblemKind;
 import edu.regis.dptu.model.Task;
 import edu.regis.dptu.model.TutoringSession;
+import edu.regis.dptu.svc.ServiceFactory;
 import edu.regis.dptu.util.ResourceMgr;
 import edu.regis.dptu.view.DashboardPanel;
 import edu.regis.dptu.view.SplashFrame;
@@ -96,7 +97,7 @@ public class DoOneAction extends DpTuGuiAction {
             if (taskId < 0) {
                 log.warn("DO_ONE session created with invalid problem.taskId={}", taskId);
             } else {
-                Task task = new Task(taskId);
+                Task task = ServiceFactory.findCourseSvc().retrieveTask(taskId);
                 task.setProblem(problem);
 
                 PendingTask pendingTask = new PendingTask(task);

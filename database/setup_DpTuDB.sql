@@ -311,7 +311,7 @@ CREATE TABLE CompletedTask (
   CompletedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (UserId, TaskId),
    FOREIGN KEY (UserId)
-      REFERENCES account(UserId)
+      REFERENCES Account(UserId)
 );
 
 /*********************************************************************************
@@ -336,7 +336,12 @@ VALUES
    'In this unit, the student will see an example of a Dynamic Programming
    approach that solves a Matrix Chain Optimization problem for a sequence 
    of matrices.', 
-   1, 'FIXED_SEQUENCE');
+   1, 'FIXED_SEQUENCE'),
+  (1, 'Transitive Closure: See One',
+   'In this unit, the student will see an example of a Dynamic Programming
+   approach (Warshall''s algorithm) that computes the transitive closure of
+   a directed graph.',
+   2, 'FIXED_SEQUENCE');
 
 INSERT INTO Task
  (TaskId, CourseId, UnitId, SequenceIndex, Title,
@@ -348,7 +353,10 @@ INSERT INTO Task
   'PROBLEM', 0),
  (1, 1, 2, 0, 'Problem Overview',
   'Review the presentation of the current Matrix Chain Dynamic Programming problem',
-  'PROBLEM', 1); -- Matrix Chain SEE ONE problem
+  'PROBLEM', 1), -- Matrix Chain SEE ONE problem
+ (2, 1, 3, 0, 'Problem Overview',
+  'Review the presentation of the current Transitive Closure Dynamic Programming problem',
+  'PROBLEM', 3); -- Transitive Closure SEE ONE problem (Problem.Id = 3)
 
 INSERT INTO Step 
  (Id, CourseId, UnitId, TaskId, SequenceIndex,
@@ -360,7 +368,10 @@ INSERT INTO Step
  VALUES
  (0, 1, 1, 0, 0,
   'Review Problem', 'Acknowledge understanding of the dynamic programming problem.',
-  0, 'PROBLEM_REVIEW', 0, 0);
+  0, 'PROBLEM_REVIEW', 0, 0),
+ (1, 1, 3, 2, 0,
+  'Review Problem', 'Acknowledge understanding of the transitive closure problem.',
+  0, 'PROBLEM_REVIEW', 3, 0);
 
 
 INSERT INTO Timeout (id, TimeoutType, Seconds, Event, Msg) VALUES
@@ -369,7 +380,8 @@ INSERT INTO Timeout (id, TimeoutType, Seconds, Event, Msg) VALUES
 INSERT INTO Hint
 (Id, StepId, Text, SequenceIndex)
 VALUES
-(0, 0, 'Acknowledge this problem review by pressing the ''Acknowledged'' button.', 0);
+(0, 0, 'Acknowledge this problem review by pressing the ''Acknowledged'' button.', 0),
+(1, 1, 'Acknowledge this problem review by pressing the ''Acknowledged'' button.', 0);
 
 INSERT INTO KnowledgeComponent
 (Id, CourseId, Title,
