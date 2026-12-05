@@ -1,28 +1,32 @@
 /*
  * DPTu: Dynamic Programming Tutor
- * 
+ *
  *  (C) Johanna & Richard Blumenthal, All rights reserved
- * 
+ *
  *  Unauthorized use, duplication or distribution without the authors'
  *  permission is strictly prohibited.
- * 
+ *
  *  Unless required by applicable law or agreed to in writing, this
  *  software is distributed on an "AS IS" basis without warranties
  *  or conditions of any kind, either expressed or implied.
  */
 package edu.regis.dptu.test;
+
 import java.util.function.BooleanSupplier;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
+
 import edu.regis.dptu.model.ProblemKind;
 import edu.regis.dptu.model.TransitiveClosureProblem;
 import edu.regis.dptu.model.TransitiveClosureProblem.EXECUTION_STATE;
 import edu.regis.dptu.view.TransitiveClosureInputView;
 
 /**
- * New Transitive Closure unit testing. Based off of other problem testing 
- * classes
+ * New Transitive Closure unit testing. Based off of other problem testing classes
+ *
  * @author curtis
  */
 public class TransitiveClosureProblemTest {
@@ -67,7 +71,6 @@ public class TransitiveClosureProblemTest {
         for (int i = 0; i < expected.length; i++)
             assertArrayEquals(expected[i], actual[i], "row " + i);
     }
-
 
     @Test
     public void testProblemKind() {
@@ -144,7 +147,6 @@ public class TransitiveClosureProblemTest {
                 IllegalArgumentException.class,
                 () -> new TransitiveClosureProblem(SEEDED, new String[] {"A", "B"}));
     }
-
 
     @Test
     public void testFirstStepsEnterEachLoop() {
@@ -227,7 +229,6 @@ public class TransitiveClosureProblemTest {
         assertEquals(108, steps);
     }
 
-
     @Test
     public void testSeededGraphClosure() {
         runToCompletion();
@@ -244,8 +245,7 @@ public class TransitiveClosureProblemTest {
     public void testCycleClosureIsComplete() {
         problem = new TransitiveClosureProblem(new int[][] {{0, 1, 0}, {0, 0, 1}, {1, 0, 0}});
         runToCompletion();
-        assertMatrixEquals(
-                new int[][] {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}, problem.getReachMatrix());
+        assertMatrixEquals(new int[][] {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}, problem.getReachMatrix());
     }
 
     @Test
@@ -308,8 +308,7 @@ public class TransitiveClosureProblemTest {
     public void testInputViewRoundTripsProblem() {
         TransitiveClosureProblem[] submitted = new TransitiveClosureProblem[1];
         TransitiveClosureInputView view =
-                new TransitiveClosureInputView(
-                        p -> submitted[0] = (TransitiveClosureProblem) p);
+                new TransitiveClosureInputView(p -> submitted[0] = (TransitiveClosureProblem) p);
 
         view.setDefaults(new TransitiveClosureProblem(SEEDED, new String[] {"A", "B", "C", "D"}));
         view.submitInputs();
@@ -319,4 +318,3 @@ public class TransitiveClosureProblemTest {
         assertArrayEquals(new String[] {"A", "B", "C", "D"}, submitted[0].getLabels());
     }
 }
-
