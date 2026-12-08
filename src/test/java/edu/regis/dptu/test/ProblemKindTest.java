@@ -24,4 +24,10 @@ public class ProblemKindTest {
     public void testTitle() {
         assertEquals("Longest Common Subsequence", ProblemKind.LCS_PROBLEM.title());
     }
+
+    @Test
+    public void testTransitiveClosureTitle() {
+        assertEquals("Transitive Closure", ProblemKind.TRANSITIVE_CLOSURE.title());
+        assertEquals(ProblemKind.TRANSITIVE_CLOSURE, ProblemKind.valueOf("TRANSITIVE_CLOSURE"));
+    }
 }

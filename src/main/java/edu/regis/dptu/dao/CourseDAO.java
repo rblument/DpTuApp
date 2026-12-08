@@ -178,7 +178,7 @@ public class CourseDAO extends MySqlDAO implements CourseSvc {
             throws ObjNotFoundException, NonRecoverableException {
         log.debug("Retrieving task courseId={}, taskId={}", courseId, taskId);
         final String sql =
-                "SELECT Title,Description,Kind,SequenceIndex,ExampleType,ProblemId FROM Task WHERE CourseId = ? AND TaskId = ?";
+                "SELECT Title,Description,Kind,SequenceIndex FROM Task WHERE CourseId = ? AND TaskId = ?";
         PreparedStatement stmt = null;
 
         try {
@@ -211,6 +211,36 @@ public class CourseDAO extends MySqlDAO implements CourseSvc {
             throw new NonRecoverableException("CourseDAO-ERR-4" + e.toString(), e);
         } finally {
             close(stmt);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Task retrieveTask(int taskId) throws ObjNotFoundException, NonRecoverableException {
+        log.debug("Retrieving task taskId={}", taskId);
+        final String sql = "SELECT CourseId FROM Task WHERE TaskId = ?";
+
+        Connection conn = null;
+        PreparedStatement stmt = null;
+
+        try {
+            conn = DriverManager.getConnection(URL);
+
+            stmt = conn.prepareStatement(sql);
+            stmt.setInt(1, taskId);
+
+            ResultSet rs = stmt.executeQuery();
+            if (!rs.next()) {
+                log.warn("Task not found taskId={}", taskId);
+                throw new ObjNotFoundException("Task Id:" + taskId);
+            }
+
+            return retrieveTask(rs.getInt(1), taskId, conn);
+        } catch (SQLException e) {
+            log.error("SQLException retrieving task taskId={}", taskId, e);
+            throw new NonRecoverableException("CourseDAO-ERR-4" + e.toString(), e);
+        } finally {
+            close(conn, stmt);
         }
     }
 
