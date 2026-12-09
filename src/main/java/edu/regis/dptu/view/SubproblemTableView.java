@@ -245,14 +245,7 @@ public class SubproblemTableView extends GPanel implements ProblemListener {
         final JTableHeader header = table.getTableHeader();
         header.setDefaultRenderer(new HeaderRenderer(table));
 
-        // Set non-editable table model with initial data
-        table.setModel(
-                new DefaultTableModel(tableData, columnHeaders) {
-                    @Override
-                    public boolean isCellEditable(int row, int column) {
-                        return false;
-                    }
-                });
+        table.setModel(newReadOnlyTableModel());
 
         // Configure column widths and cell renderers
         /* TODO: this code doesn't seem to do anything? But I think it might
@@ -400,7 +393,15 @@ public class SubproblemTableView extends GPanel implements ProblemListener {
                 int tableCol = j + 1; // Offset to skip header column
                 if (tableRow < dtm.getRowCount() && tableCol < dtm.getColumnCount()) {
                     int value = lTable[i][j];
-                    Object displayValue = (value == -1) ? "" : String.valueOf(value);
+
+                    Object displayValue;
+                    if (value == -1) {
+                        displayValue = "";
+                    } else if (value == Integer.MAX_VALUE) {
+                        displayValue = "\u221E"; // infinity symbol
+                    } else {
+                        displayValue = String.valueOf(value);
+                    }
                     dtm.setValueAt(displayValue, tableRow, tableCol);
                 } else {
                     log.error(
@@ -506,6 +507,16 @@ public class SubproblemTableView extends GPanel implements ProblemListener {
         }
     }
 
+    /** Creates a table model whose cells cannot be edited by the user. */
+    private DefaultTableModel newReadOnlyTableModel() {
+        return new DefaultTableModel(tableData, columnHeaders) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
     /**
      * Rebuilds table headers and data when input headers change. Dynamically reapplies renderers
      * and refreshes the view.
@@ -517,8 +528,8 @@ public class SubproblemTableView extends GPanel implements ProblemListener {
         buildColumnHeaders(colHeaders);
         buildTableData(rowHeaders);
 
-        // Replace model with new data
-        table.setModel(new DefaultTableModel(tableData, columnHeaders));
+        // Replace model with new data (cells stay read-only)
+        table.setModel(newReadOnlyTableModel());
 
         // Reapply cell renderers
         TableColumnModel model = table.getColumnModel();
