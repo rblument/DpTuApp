@@ -185,7 +185,7 @@ public class CodeView extends GPanel implements ProblemListener {
                     0,
                     1,
                     0,
-                    1);
+                    8);
             // Code Statements
             addc(
                     statementJLabels.get(i),
