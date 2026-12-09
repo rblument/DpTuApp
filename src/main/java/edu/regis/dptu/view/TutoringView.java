@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import edu.regis.dptu.model.Mode;
 import edu.regis.dptu.model.Problem;
+import edu.regis.dptu.model.ProblemKind;
 import edu.regis.dptu.util.ResourceMgr;
 
 /**
@@ -44,8 +45,8 @@ public class TutoringView extends GPanel implements ModeView {
     /**
      * Sets this view's mode. This is the one place to enable or disable controls per mode.
      *
-     * <p>LCS: the two input strings show in every mode but can't be edited. Other Do One rules are
-     * a follow-up.
+     * <p>LCS: the two input strings show in every mode but can't be edited. Do One (LCS): Run Steps
+     * off and Variables hidden.
      *
      * @param mode SEE_ONE or DO_ONE
      */
@@ -53,6 +54,7 @@ public class TutoringView extends GPanel implements ModeView {
         this.mode = mode;
         TutoringView.log.debug("TutoringView mode set to {}", mode);
         applyInputRules();
+        applyDoOneRules();
     }
 
     /**
@@ -65,6 +67,20 @@ public class TutoringView extends GPanel implements ModeView {
         if (lcsInputView != null) {
             lcsInputView.setInputEnabled(false);
         }
+    }
+
+    /**
+     * Do One, LCS only: turns off Run Steps and hides the Variables panel so the student works out
+     * each step themselves.
+     */
+    private void applyDoOneRules() {
+        Problem problem = stepViewPanel.getModel();
+        boolean lock =
+                mode == Mode.DO_ONE
+                        && problem != null
+                        && problem.getType() == ProblemKind.LCS_PROBLEM;
+        stepViewPanel.setRunStepsAllowed(!lock);
+        variablesView.setVisible(!lock);
     }
 
     /**
@@ -85,6 +101,7 @@ public class TutoringView extends GPanel implements ModeView {
         backtrackingCodeView.setModel(currentProblem);
         variablesView.setModel(currentProblem);
         tableView.setModel(currentProblem);
+        applyDoOneRules();
 
         updateView(currentProblem);
     }
